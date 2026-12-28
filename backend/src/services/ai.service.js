@@ -147,6 +147,7 @@ const response=await  ai.models.generateContent({
         },
         required: [
             "title",
+            selfDescription,
             "matchScore",
             "technicalQuestions",
             "behavioralQuestions",
@@ -158,12 +159,12 @@ const response=await  ai.models.generateContent({
 }
   })
 
-  console.log("GEMINI RAW RESPONSE:", response);
-console.log("GEMINI RESPONSE TEXT:", response.text);
+//   console.log("GEMINI RAW RESPONSE:", response);
+// console.log("GEMINI RESPONSE TEXT:", response.text);
 
-// const report =  interviewReportSchema.parse(JSON.parse(response.text));
-// console.log(report)
-//  return JSON.parse(response.text)
+const report =  interviewReportSchema.parse(JSON.parse(response.text));
+console.log(report)
+ return JSON.parse(response.text)
 }
 
 module.exports=generateInterviewReport

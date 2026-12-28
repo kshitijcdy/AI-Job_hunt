@@ -67,7 +67,8 @@ const technicalQuestionSchema = new mongoose.Schema(
   },
 );
 
-const behavioralQuestionSchema = new mongoose.Schema({
+const behavioralQuestionSchema = new mongoose.Schema(
+  {
     question: {
       type: String,
       required: [true, "Technical question is required"],
@@ -121,20 +122,22 @@ const interviewReportSchema = new mongoose.Schema(
     behavioralQuestions: [behavioralQuestionSchema],
     skillGaps: [skillGapSchema],
     preparationPlan: [preparationPlanSchema],
-    user:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"users"
-    }
-  },
-  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+    },
+    title: {
+      type: String,
+      required: [true, "job title is required"],
+    },
+  }, {
     timestamps: true,
   },
 );
 
+const interviewReportModel = mongoose.model(
+  "InterviewReport",
+  interviewReportSchema,
+);
 
-
-const interviewReportModel=mongoose.model("InterviewReport", interviewReportSchema)
-
-module.exports=interviewReportModel;
-
-
+module.exports = interviewReportModel;
