@@ -60,7 +60,15 @@ export const useInterview = () => {
     }
 
     const getResumePdf = async (interviewReportId) => {
-        setLoading(true)
+
+
+        if (loading) {
+        return (
+            
+                <h1>Loading your </h1>
+            
+        )
+    }
         let response = null
         try {
             response = await generateResumePdf({ interviewReportId })
@@ -73,8 +81,6 @@ export const useInterview = () => {
         }
         catch (error) {
             console.log(error)
-        } finally {
-            setLoading(false)
         }
     }
 
