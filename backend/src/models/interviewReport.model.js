@@ -113,6 +113,9 @@ const interviewReportSchema = new mongoose.Schema(
     resume: {
       type: String,
     },
+    selfDescription: {
+      type: String,
+    },
     matchScore: {
       type: Number,
       min: 0,

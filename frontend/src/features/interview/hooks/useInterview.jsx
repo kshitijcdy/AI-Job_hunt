@@ -17,17 +17,13 @@ export const useInterview = () => {
 
     const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
         setLoading(true)
-        let response = null
         try {
-            response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
+            const response = await generateInterviewReport({ jobDescription, selfDescription, resumeFile })
             setReport(response.interviewReport)
-        } catch (error) {
-            console.log(error)
+            return response.interviewReport
         } finally {
             setLoading(false)
         }
-
-        return response.interviewReport
     }
 
     const getReportById = async (interviewId) => {
@@ -60,28 +56,13 @@ export const useInterview = () => {
     }
 
     const getResumePdf = async (interviewReportId) => {
-
-
-        if (loading) {
-        return (
-            
-                <h1>Loading your </h1>
-            
-        )
-    }
-        let response = null
-        try {
-            response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", `resume_${interviewReportId}.pdf`)
-            document.body.appendChild(link)
-            link.click()
-        }
-        catch (error) {
-            console.log(error)
-        }
+        const response = await generateResumePdf({ interviewReportId })
+        const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
+        const link = document.createElement("a")
+        link.href = url
+        link.setAttribute("download", `resume_${interviewReportId}.pdf`)
+        document.body.appendChild(link)
+        link.click()
     }
 
     useEffect(() => {

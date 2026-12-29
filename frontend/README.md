@@ -1,5 +1,15 @@
 # React + Vite
 
+## Deployment configuration
+
+Set `VITE_API_URL` in the frontend deployment to the backend's public base URL
+(for example, `https://api.example.com`). Set `CORS_ORIGINS` in the backend
+deployment to the frontend's exact origin (for example, `https://app.example.com`).
+For multiple frontend origins, separate them with commas. The backend must use
+HTTPS in production so its cross-site authentication cookie can be sent. Also
+configure the backend's `MONGO_URL` to a persistent MongoDB database,
+`JWT_SECRET`, and `NODE_ENV=production`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

@@ -14,6 +14,7 @@ const Login = () => {
 
     const [email,setEmail]=useState("")
     const [password,setPassword]=useState("")
+    const [error,setError]=useState("")
 
 
 
@@ -21,8 +22,13 @@ const Login = () => {
 
     const handlesubmit= async (e)=>{
         e.preventDefault()
-        await handleLogin({email,password})
-        navigate('/')
+        setError("")
+        try {
+            await handleLogin({email,password})
+            navigate('/')
+        } catch (err) {
+            setError(err.response?.data?.message || "Login failed. Please check your credentials and try again.")
+        }
     }
 
 
@@ -37,6 +43,7 @@ const Login = () => {
         <h1>Login</h1>
 
         <form onSubmit={handlesubmit} >
+            {error && <p className="auth-error" role="alert">{error}</p>}
             <div className="input-group">
                 <label htmlFor="Email">Email</label>
                 <input onChange={(e)=>setEmail(e.target.value)} type="email" id='email' placeholder='Enter email address' />

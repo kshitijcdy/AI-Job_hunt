@@ -6,15 +6,34 @@ const interviewReportModel=require("../models/interviewReport.model")
 
 
 async function generateInterViewReportController(req,res){
+    const { selfDescription = "", jobDescription } = req.body
 
+    if (typeof jobDescription !== "string" || !jobDescription.trim()) {
+        return res.status(400).json({
+            message: "Job description is required."
+        })
+    }
 
-    const resumeContent=await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
-    const {selfDescription,jobDescription}=req.body
+    if (!req.file && !selfDescription.trim()) {
+        return res.status(400).json({
+            message: "Upload a PDF resume or provide a self-description."
+        })
+    }
 
+    if (req.file && req.file.mimetype !== "application/pdf") {
+        return res.status(400).json({
+            message: "Resume must be a PDF file."
+        })
+    }
 
+    let resumeText = ""
+    if (req.file) {
+        const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+        resumeText = resumeContent.text
+    }
 
     const interviewReportByAi=await generateInterviewReport({
-        resume:resumeContent.text,
+        resume:resumeText,
         selfDescription,
         jobDescription
     })
@@ -22,7 +41,7 @@ async function generateInterViewReportController(req,res){
 
     const interviewReport=await interviewReportModel.create({
         user:req.user.id,
-        resume:resumeContent.text,
+        resume:resumeText,
         selfDescription,
         jobDescription,
         ...interviewReportByAi

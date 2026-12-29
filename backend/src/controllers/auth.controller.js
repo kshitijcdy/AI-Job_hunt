@@ -2,6 +2,13 @@ const userModel=require("../models/user.model")
 const bcrypt=require('bcryptjs')
 const jwt=require("jsonwebtoken");
 const tokenBlacklistModel = require("../models/blacklist.models");
+const isProduction = process.env.NODE_ENV === "production"
+const authCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    maxAge: 24 * 60 * 60 * 1000
+}
 
 
 /**
@@ -59,7 +66,7 @@ const token=jwt.sign(
     },process.env.JWT_SECRET,
     {expiresIn:"1d"}
 )
-res.cookie("token",token)
+res.cookie("token",token,authCookieOptions)
 
 
 res.status(201).json({
@@ -107,7 +114,7 @@ async function loginUserController(req,res){
     {expiresIn:"1d"}
 )
 
-res.cookie("token",token)
+res.cookie("token",token,authCookieOptions)
 
 res.status(200).json({
     message:"User loggedIn successfully",
@@ -133,7 +140,11 @@ async function logoutUserController(req,res){
         await tokenBlacklistModel.create({token})
     }
 
-    res.clearCookie ("token")
+    res.clearCookie("token", {
+        httpOnly: authCookieOptions.httpOnly,
+        secure: authCookieOptions.secure,
+        sameSite: authCookieOptions.sameSite
+    })
 
     res.status(200).json({
         message:"User logged out successfully"
