@@ -3,9 +3,16 @@ const app=require('./src/app')
 const connectToDB=require('./src/config/database');
 
 
-connectToDB()
+async function startServer() {
+    await connectToDB()
 
-const port = process.env.PORT || 3000
-app.listen(port,()=>
-    {console.log(`server is running on port ${port}`)
+    const port = process.env.PORT || 3000
+    app.listen(port, () => {
+        console.log(`server is running on port ${port}`)
     })
+}
+
+startServer().catch((error) => {
+    console.error("Backend startup failed:", error)
+    process.exit(1)
+})
