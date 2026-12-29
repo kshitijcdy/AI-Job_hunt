@@ -1,18 +1,36 @@
 
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.jsx'
 import { useNavigate } from 'react-router'
+import { AuthContext } from '../../auth/auth.context'
 
 const Home = () => {
 
     const { loading, generateReport,reports } = useInterview()
+    const { handleLogout } = useContext(AuthContext)
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
     const [ resumeFile, setResumeFile ] = useState(null)
     const [ error, setError ] = useState("")
+    const [ logoutError, setLogoutError ] = useState("")
+    const [ isLoggingOut, setIsLoggingOut ] = useState(false)
 
     const navigate = useNavigate()
+
+    const handleLogoutClick = async () => {
+        setLogoutError("")
+        setIsLoggingOut(true)
+
+        try {
+            await handleLogout()
+            navigate('/login')
+        } catch (logoutRequestError) {
+            setLogoutError(logoutRequestError.response?.data?.message || "Could not log out. Please try again.")
+        } finally {
+            setIsLoggingOut(false)
+        }
+    }
 
     const handleGenerateReport = async () => {
         setError("")
@@ -45,6 +63,13 @@ const Home = () => {
 
     return (
         <div className='home-page'>
+
+            <div className='home-topbar'>
+                {logoutError && <p className='logout-error' role='alert'>{logoutError}</p>}
+                <button className='logout-btn' onClick={handleLogoutClick} disabled={isLoggingOut}>
+                    {isLoggingOut ? 'Logging out...' : 'Log out'}
+                </button>
+            </div>
 
             {/* Page Header */}
             <header className='page-header'>

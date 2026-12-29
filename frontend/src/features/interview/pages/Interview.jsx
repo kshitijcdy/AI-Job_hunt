@@ -70,7 +70,7 @@ const Interview = () => {
         try {
             await getResumePdf(interviewId)
         } catch (error) {
-            setDownloadError(error.response?.data?.message || 'Could not prepare your PDF. Please try again.')
+            setDownloadError(error.message || 'Could not prepare your PDF. Please try again.')
         } finally {
             setIsDownloadingResume(false)
         }

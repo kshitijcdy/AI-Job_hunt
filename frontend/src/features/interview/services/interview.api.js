@@ -51,9 +51,18 @@ export const getAllInterviewReports = async () => {
  * @description Service to generate resume pdf based on user self description, resume content and job description.
  */
 export const generateResumePdf = async ({ interviewReportId }) => {
-    const response = await api.post(`/api/interview/resume/pdf/${interviewReportId}`, null, {
-        responseType: "blob"
-    })
+    try {
+        const response = await api.post(`/api/interview/resume/pdf/${interviewReportId}`, null, {
+            responseType: "blob"
+        })
 
-    return response.data
+        return response.data
+    } catch (error) {
+        const responseData = error.response?.data
+        if (responseData instanceof Blob && responseData.type.includes("application/json")) {
+            const errorBody = await responseData.json()
+            error.message = errorBody.message || error.message
+        }
+        throw error
+    }
 }
